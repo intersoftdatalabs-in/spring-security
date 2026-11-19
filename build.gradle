@@ -1,4 +1,7 @@
 import io.spring.gradle.IncludeRepoTask
+import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.publish.maven.plugins.MavenPublishPlugin
 import trang.RncToXsd
 
 buildscript {
@@ -26,7 +29,7 @@ apply plugin: 'org.springframework.github.release'
 apply plugin: 'org.springframework.security.versions.verify-dependencies-versions'
 apply plugin: 'org.springframework.security.check-expected-branch-version'
 
-group = 'org.springframework.security'
+group = 'com.intsof.lts.springframework.security'
 description = 'Spring Security'
 
 ext.snapshotBuild = version.contains("SNAPSHOT")
@@ -94,10 +97,43 @@ subprojects {
 		options.encoding = "UTF-8"
 		options.compilerArgs.add("-parameters")
 	}
+	tasks.withType(Javadoc).configureEach {
+		options.addStringOption('Xdoclint:none', '-quiet')
+		failOnError = false
+	}
+	afterEvaluate {
+		plugins.withType(MavenPublishPlugin) {
+			PublishingExtension publishing = extensions.getByType(PublishingExtension)
+			publishing.repositories {
+				maven {
+					name = 'GitHubPackages'
+					url = uri('https://maven.pkg.github.com/intersoftdatalabs-in/spring-security')
+					credentials {
+						username = System.getenv('GITHUB_ACTOR') ?: findProperty('gpr.user')
+						password = System.getenv('GITHUB_TOKEN') ?: findProperty('gpr.key')
+					}
+				}
+			}
+			publishing.publications.withType(MavenPublication).configureEach {
+				pom {
+					scm {
+						connection = 'scm:git:git://github.com/intersoftdatalabs-in/spring-security.git'
+						developerConnection = 'scm:git:ssh://git@github.com/intersoftdatalabs-in/spring-security.git'
+						url = 'https://github.com/intersoftdatalabs-in/spring-security'
+					}
+					issueManagement {
+						system = 'GitHub'
+						url = 'https://github.com/intersoftdatalabs-in/spring-security/issues'
+					}
+				}
+			}
+		}
+	}
 }
 
 
 allprojects {
+	group = 'com.intsof.lts.springframework.security'
 	if (!['spring-security-bom', 'spring-security-docs'].contains(project.name)) {
 		apply plugin: 'io.spring.javaformat'
 		apply plugin: 'checkstyle'

@@ -1,0 +1,41 @@
+name: Release Spring Security 5.8.x Java 8 LTS
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 8 (compile toolchain)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '8'
+          distribution: 'temurin'
+      - name: Record JDK 8 toolchain path
+        run: echo "JDK8_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - name: Set up JDK 11 (Gradle daemon)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          cache: 'gradle'
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./gradlew --no-daemon --no-scan -PbuildSrc.skipTests -PexcludeProjects=docs/** \
+            -Porg.gradle.java.installations.paths="$JDK8_HOME" \
+            :spring-security-crypto:publishMavenJavaPublicationToGitHubPackagesRepository \
+            :spring-security-core:publishMavenJavaPublicationToGitHubPackagesRepository \
+            :spring-security-web:publishMavenJavaPublicationToGitHubPackagesRepository \
+            :spring-security-config:publishMavenJavaPublicationToGitHubPackagesRepository
