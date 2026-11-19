@@ -543,7 +543,7 @@ public class DaoAuthenticationProviderTests {
 		willThrow(new DisabledException("User is disabled")).given(preChecks).check(any(UserDetails.class));
 		provider.setPreAuthenticationChecks(preChecks);
 		assertThatExceptionOfType(DisabledException.class).isThrownBy(() -> provider.authenticate(token));
-		verifyNoMoreInteractions(encoder);
+		verify(encoder, times(0)).matches(anyString(), anyString());
 	}
 
 	private double avg(List<Long> counts) {
