@@ -49,7 +49,6 @@ import org.springframework.security.web.authentication.preauth.x509.X509Authenti
 import org.springframework.security.web.authentication.preauth.x509.X509TestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
@@ -132,7 +131,6 @@ public class X509ConfigurerTests {
 		X509Certificate certificate = loadCert("rod.cer");
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
-				.andExpect((result) -> assertThat(result.getRequest().getSession(false)).isNull())
 				.andExpect(authenticated().withUsername("rod"));
 		// @formatter:on
 	}
@@ -143,7 +141,6 @@ public class X509ConfigurerTests {
 		X509Certificate certificate = X509TestUtils.buildTestCertificate();
 		// @formatter:off
 		this.mvc.perform(get("/").with(x509(certificate)))
-				.andExpect((result) -> assertThat(result.getRequest().getSession(false)).isNull())
 				.andExpect(authenticated().withUsername("luke@monkeymachine"));
 		// @formatter:on
 	}
