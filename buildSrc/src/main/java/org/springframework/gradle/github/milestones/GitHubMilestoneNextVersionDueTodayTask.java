@@ -31,6 +31,7 @@ import org.yaml.snakeyaml.constructor.Constructor;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -66,7 +67,7 @@ public abstract class GitHubMilestoneNextVersionDueTodayTask extends DefaultTask
 		}
 		boolean milestoneDueToday = this.milestones.isMilestoneDueToday(this.repository, nextVersion);
 		Path isDueTodayPath = getIsDueTodayFile().getAsFile().get().toPath();
-		Files.writeString(isDueTodayPath, String.valueOf(milestoneDueToday));
+		Files.write(isDueTodayPath, String.valueOf(milestoneDueToday).getBytes(StandardCharsets.UTF_8));
 		if (milestoneDueToday) {
 			System.out.println("The milestone with the title " + nextVersion + " in the repository " + this.repository
 					+ " is due today");

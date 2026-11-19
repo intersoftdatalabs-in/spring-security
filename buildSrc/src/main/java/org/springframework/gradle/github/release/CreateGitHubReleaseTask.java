@@ -18,6 +18,7 @@ package org.springframework.gradle.github.release;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
@@ -78,7 +79,7 @@ public class CreateGitHubReleaseTask extends DefaultTask {
 		Project project = getProject();
 		File inputFile = project.file(Paths.get(project.getBuildDir().getPath(), GitHubChangelogPlugin.RELEASE_NOTES_PATH));
 		try {
-			return Files.readString(inputFile.toPath());
+			return new String(Files.readAllBytes(inputFile.toPath()), StandardCharsets.UTF_8);
 		} catch (IOException ex) {
 			throw new RuntimeException("Unable to read release notes from " + inputFile, ex);
 		}
