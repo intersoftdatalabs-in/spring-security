@@ -532,8 +532,7 @@ public class DaoAuthenticationProviderTests {
 
 	@Test
 	public void authenticateWhenDisabledUserAndAlwaysPerformAdditionalChecksFalseThenSkipsAdditionalChecks() {
-		UsernamePasswordAuthenticationToken token = UsernamePasswordAuthenticationToken.unauthenticated("rod",
-				"koala");
+		UsernamePasswordAuthenticationToken token = UsernamePasswordAuthenticationToken.unauthenticated("rod", "koala");
 		PasswordEncoder encoder = mock(PasswordEncoder.class);
 		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
 		provider.setPasswordEncoder(encoder);
