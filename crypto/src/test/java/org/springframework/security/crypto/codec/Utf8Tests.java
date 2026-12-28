@@ -37,4 +37,21 @@ public class Utf8Tests {
 		assertThat(decoded).isEqualTo("6048b75ed560785c");
 	}
 
+	@Test
+	public void isEqualMatchesEqualValues() {
+		assertThat(Utf8.isEqual("secret", "secret")).isTrue();
+	}
+
+	@Test
+	public void isEqualRejectsDifferentValues() {
+		assertThat(Utf8.isEqual("secret", "secreX")).isFalse();
+		assertThat(Utf8.isEqual("secret", "secret-longer")).isFalse();
+	}
+
+	@Test
+	public void isEqualHandlesNullValues() {
+		assertThat(Utf8.isEqual(null, "secret")).isFalse();
+		assertThat(Utf8.isEqual("secret", null)).isFalse();
+	}
+
 }
